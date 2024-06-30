@@ -31,15 +31,29 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
 	var skill Skill
+	var Key string
+	var Name string
+	var Description string
+	var Logo string
 	var levels []byte
 	var tags pq.StringArray
-	if err := row.Scan(&skill.Key, &skill.Name, &skill.Description, &skill.Logo, &levels, &tags); err != nil {
+	if err := row.Scan(&Key, &Name, &Description, &Logo, &levels, &tags); err != nil {
 		return Skill{}, err
 	}
-	if err := json.Unmarshal(levels, &skill.Levels); err != nil {
+
+	var Levels []Level
+	if err := json.Unmarshal(levels, &Levels); err != nil {
 		return Skill{}, err
 	}
-	skill.Tags = tags
+
+	skill = Skill{
+		Key:         Key,
+		Name:        Name,
+		Description: Description,
+		Logo:        Logo,
+		Levels:      Levels,
+		Tags:        []string(tags),
+	}
 
 	return skill, nil
 }
