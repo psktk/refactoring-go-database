@@ -36,6 +36,17 @@ type SkillStore struct {
 	tags        pq.StringArray
 }
 
+func toSkill(s SkillStore, levels []Level) Skill {
+	return Skill{
+		Key:         s.Key,
+		Name:        s.Name,
+		Description: s.Description,
+		Logo:        s.Logo,
+		Levels:      levels,
+		Tags:        []string(s.tags),
+	}
+}
+
 func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
@@ -50,14 +61,7 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 		return Skill{}, err
 	}
 
-	skill = Skill{
-		Key:         s.Key,
-		Name:        s.Name,
-		Description: s.Description,
-		Logo:        s.Logo,
-		Levels:      Levels,
-		Tags:        []string(s.tags),
-	}
+	skill = toSkill(s, Levels)
 
 	return skill, nil
 }
