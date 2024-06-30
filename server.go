@@ -50,7 +50,6 @@ func (s SkillStore) toSkill(levels []Level) Skill {
 func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
-	var skill Skill
 	var s SkillStore
 	if err := row.Scan(&s.Key, &s.Name, &s.Description, &s.Logo, &s.Levels, &s.tags); err != nil {
 		return Skill{}, err
@@ -61,9 +60,7 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 		return Skill{}, err
 	}
 
-	skill = s.toSkill(Levels)
-
-	return skill, nil
+	return s.toSkill(Levels), nil
 }
 
 type handler struct {
