@@ -15,6 +15,10 @@ type appContext interface {
 	JSON(code int, obj any)
 }
 
+func NewHandler(st storage) handler {
+	return handler{storage: st}
+}
+
 func (h handler) getSkillByKey(c appContext) {
 	key := c.Param("key")
 
