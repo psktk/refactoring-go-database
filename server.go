@@ -27,32 +27,36 @@ type Skill struct {
 	Tags        []string `json:"tags"`
 }
 
+type SkillStore struct {
+	Key         string
+	Name        string
+	Description string
+	Logo        string
+	Levels      []byte
+	tags        pq.StringArray
+}
+
 func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
 	var skill Skill
-	var Key string
-	var Name string
-	var Description string
-	var Logo string
-	var levels []byte
-	var tags pq.StringArray
-	if err := row.Scan(&Key, &Name, &Description, &Logo, &levels, &tags); err != nil {
+	var s SkillStore
+	if err := row.Scan(&s.Key, &s.Name, &s.Description, &s.Logo, &s.Levels, &s.tags); err != nil {
 		return Skill{}, err
 	}
 
 	var Levels []Level
-	if err := json.Unmarshal(levels, &Levels); err != nil {
+	if err := json.Unmarshal(s.Levels, &Levels); err != nil {
 		return Skill{}, err
 	}
 
 	skill = Skill{
-		Key:         Key,
-		Name:        Name,
-		Description: Description,
-		Logo:        Logo,
+		Key:         s.Key,
+		Name:        s.Name,
+		Description: s.Description,
+		Logo:        s.Logo,
 		Levels:      Levels,
-		Tags:        []string(tags),
+		Tags:        []string(s.tags),
 	}
 
 	return skill, nil
