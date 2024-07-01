@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gitlab.com/passakorn.t1/refactoring-go-database/app"
 )
 
 type handler struct {
@@ -14,12 +15,7 @@ func NewHandler(st storage) handler {
 	return handler{storage: st}
 }
 
-type appContext interface {
-	Param(key string) string
-	JSON(code int, obj any)
-}
-
-func (h handler) getSkillByKey(c appContext) {
+func (h handler) getSkillByKey(c app.Context) {
 	key := c.Param("key")
 
 	skill, err := h.storage.findSkillByKey(key)
