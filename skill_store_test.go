@@ -26,4 +26,32 @@ func TestSkillStore(t *testing.T) {
 		assert.Len(t, s.Levels, 1)
 		assert.Len(t, s.Tags, 2)
 	})
+
+	t.Run("unmarshalLevel: should unmarshal levels", func(t *testing.T) {
+		ss := SkillStore{
+			Levels: []byte(`[{"name":"Beginner","level":1},{"name":"Intermediate","level":2}]`),
+		}
+
+		levels, _ := ss.unmarshalLevel()
+
+		if assert.Len(t, levels, 2) {
+			assert.Equal(t, levels[0].Name, "Beginner")
+			assert.Equal(t, levels[0].Level, 1)
+			assert.Equal(t, levels[1].Name, "Intermediate")
+			assert.Equal(t, levels[1].Level, 2)
+		}
+	})
+
+	t.Run("unmarshalLevel: should return error", func(t *testing.T) {
+		ss := SkillStore{
+			Levels: []byte(`[{ bad json`),
+		}
+
+		_, err := ss.unmarshalLevel()
+
+		if assert.NotNil(t, err) {
+			assert.Equal(t, `invalid character 'b' looking for beginning of object key string`, err.Error())
+		}
+	})
+
 }
