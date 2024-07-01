@@ -49,10 +49,8 @@ func (s SkillStore) toSkill(Levels []Level) Skill {
 
 func (s SkillStore) unmarshalLevel() ([]Level, error) {
 	var Levels []Level
-	if err := json.Unmarshal(s.Levels, &Levels); err != nil {
-		return []Level{}, err
-	}
-	return Levels, nil
+	err := json.Unmarshal(s.Levels, &Levels)
+	return Levels, err
 }
 
 func findSkillByKey(db *sql.DB, key string) (Skill, error) {
