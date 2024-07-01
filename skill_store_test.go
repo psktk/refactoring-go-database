@@ -1,10 +1,26 @@
 package main
 
 import (
+	"bytes"
 	"testing"
 
+	"github.com/lib/pq"
 	"github.com/stretchr/testify/assert"
 )
+
+type mockRow struct {
+	data SkillStore
+}
+
+func (m *mockRow) Scan(dest ...any) error {
+	*(dest[0].(*string)) = m.data.Key
+	*(dest[1].(*string)) = m.data.Name
+	*(dest[2].(*string)) = m.data.Description
+	*(dest[3].(*string)) = m.data.Logo
+	*(dest[4].(*[]byte)) = bytes.Clone(m.data.Levels)
+	*(dest[5].(*pq.StringArray)) = m.data.Tags
+	return nil
+}
 
 func TestSkillStore(t *testing.T) {
 	t.Run("toSkill: should return skill", func(t *testing.T) {
@@ -54,4 +70,27 @@ func TestSkillStore(t *testing.T) {
 		}
 	})
 
+	t.Run("scanRow: should scan data from SkillStore to Skill correctly", func(t *testing.T) {
+		rws := &mockRow{
+			data: SkillStore{
+				Key:         "go",
+				Name:        "Go",
+				Description: "description",
+				Logo:        "http://logo.com/logo.png",
+				Levels:      []byte(`[{"name":"Beginner","level":1},{"name":"Intermediate","level":2}]`),
+				Tags:        []string{"tag1"},
+			},
+		}
+
+		ss := &SkillStore{}
+		got, _ := ss.scanRow(rws)
+
+		want := Skill{Key: "go", Name: "Go", Description: "description",
+			Logo:   "http://logo.com/logo.png",
+			Levels: []Level{{Name: "Beginner", Level: 1}, {Name: "Intermediate", Level: 2}},
+			Tags:   []string{"tag1"},
+		}
+
+		assert.Equal(t, want, got)
+	})
 }
