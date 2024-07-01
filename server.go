@@ -27,19 +27,8 @@ type Skill struct {
 	Tags        []string `json:"tags"`
 }
 
-func main() {
-	r := gin.Default()
-	r.Use(gin.Logger())
-	r.Use(gin.Recovery())
-
-	uri := os.Getenv("POSTGRES_URI")
-	db, err := sql.Open("postgres", uri)
-	if err != nil {
-		panic(err)
-	}
-	defer db.Close()
-
-	r.GET("/skills/:key", func(c *gin.Context) {
+func GetSkillByKey(db *sql.DB) func(c *gin.Context) {
+	return func(c *gin.Context) {
 		key := c.Param("key")
 		row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
@@ -57,7 +46,22 @@ func main() {
 		skill.Tags = tags
 
 		c.JSON(http.StatusOK, gin.H{"data": skill})
-	})
+	}
+}
+
+func main() {
+	r := gin.Default()
+	r.Use(gin.Logger())
+	r.Use(gin.Recovery())
+
+	uri := os.Getenv("POSTGRES_URI")
+	db, err := sql.Open("postgres", uri)
+	if err != nil {
+		panic(err)
+	}
+	defer db.Close()
+
+	r.GET("/skills/:key", GetSkillByKey(db))
 
 	r.GET("/skills", func(c *gin.Context) {
 		rows, err := db.Query("SELECT key, name, description, logo, levels, tags FROM skill")
