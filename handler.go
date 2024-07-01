@@ -10,6 +10,10 @@ type handler struct {
 	storage storage
 }
 
+func NewHandler(st storage) handler {
+	return handler{storage: st}
+}
+
 type appContext interface {
 	Param(key string) string
 	JSON(code int, obj any)
