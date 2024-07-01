@@ -71,8 +71,12 @@ func (s SkillStore) scanRow(row rower) (Skill, error) {
 	return s.toSkill(Levels), nil
 }
 
-func findSkillByKey(db *sql.DB, key string) (Skill, error) {
-	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
+type storage struct {
+	db *sql.DB
+}
+
+func (st storage) findSkillByKey(key string) (Skill, error) {
+	row := st.db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
 	var s SkillStore
 
@@ -80,7 +84,7 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 }
 
 type handler struct {
-	db *sql.DB
+	storage storage
 }
 
 type appContext interface {
@@ -91,7 +95,7 @@ type appContext interface {
 func (h handler) getSkillByKey(c appContext) {
 	key := c.Param("key")
 
-	skill, err := findSkillByKey(h.db, key)
+	skill, err := h.storage.findSkillByKey(key)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 	}
@@ -115,7 +119,8 @@ func main() {
 	}
 	defer db.Close()
 
-	h := handler{db: db}
+	st := storage{db: db}
+	h := handler{storage: st}
 
 	r.GET("/skills/:key", h.GetSkillByKey)
 
