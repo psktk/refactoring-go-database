@@ -61,7 +61,12 @@ type handler struct {
 	db *sql.DB
 }
 
-func (h handler) getSkillByKey(c *gin.Context) {
+type appContext interface {
+	Param(key string) string
+	JSON(code int, obj any)
+}
+
+func (h handler) getSkillByKey(c appContext) {
 	key := c.Param("key")
 
 	skill, err := findSkillByKey(h.db, key)
