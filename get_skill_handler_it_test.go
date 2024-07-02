@@ -43,9 +43,8 @@ func TestGetSkillByKeyHandlerIT(t *testing.T) {
 		db.Exec(skillTable)
 		db.Exec(gosql)
 
-		h := handler{
-			db: db,
-		}
+		st := storage{db: db}
+		h := handler{storage: st}
 		c := &mockContext{
 			ok: make(map[string]any),
 		}
