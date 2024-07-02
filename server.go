@@ -53,7 +53,11 @@ func (s SkillStore) unmarshalLevel() ([]Level, error) {
 	return Levels, err
 }
 
-func (s SkillStore) scanRow(row *sql.Row) (Skill, error) {
+type rower interface {
+	Scan(dest ...any) error
+}
+
+func (s SkillStore) scanRow(row rower) (Skill, error) {
 	if err := row.Scan(&s.Key, &s.Name, &s.Description, &s.Logo, &s.Levels, &s.Tags); err != nil {
 		return Skill{}, err
 	}
