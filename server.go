@@ -47,6 +47,12 @@ func (s SkillStore) toSkill(levels []Level) Skill {
 	}
 }
 
+func (s SkillStore) unmarshalLevel() ([]Level, error) {
+	var Levels []Level
+	err := json.Unmarshal(s.Levels, &Levels)
+	return Levels, err
+}
+
 func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
@@ -55,12 +61,12 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 		return Skill{}, err
 	}
 
-	var Levels []Level
-	if err := json.Unmarshal(s.Levels, &Levels); err != nil {
+	levels, err := s.unmarshalLevel()
+	if err != nil {
 		return Skill{}, err
 	}
 
-	return s.toSkill(Levels), nil
+	return s.toSkill(levels), nil
 }
 
 type handler struct {
