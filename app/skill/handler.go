@@ -3,6 +3,8 @@ package skill
 import (
 	"net/http"
 
+	"gitlab.com/passakorn.t1/refactoring-go-database/app"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -14,12 +16,7 @@ func NewHandler(s storage) handler {
 	return handler{storage: s}
 }
 
-type appContext interface {
-	Param(key string) string
-	JSON(code int, obj any)
-}
-
-func (h handler) getSkillByKey(c appContext) {
+func (h handler) getSkillByKey(c app.Context) {
 	key := c.Param("key")
 
 	skill, err := h.storage.findSkillByKey(key)
