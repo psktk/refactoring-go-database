@@ -22,8 +22,8 @@ func main() {
 	}
 	defer db.Close()
 
-	st := NewStorage(db)
-	h := handler{storage: st}
+	s := NewStorage(db)
+	h := NewHandler(s)
 
 	r.GET("/skills/:key", h.GetSkillByKey)
 
