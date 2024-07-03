@@ -1,4 +1,4 @@
-package main
+package skill
 
 type Level struct {
 	Key          string   `json:"key"`
