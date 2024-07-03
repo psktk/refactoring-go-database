@@ -61,7 +61,7 @@ type handler struct {
 	db *sql.DB
 }
 
-func (h handler) GetSkillByKey(c *gin.Context) {
+func (h handler) getSkillByKey(c *gin.Context) {
 	key := c.Param("key")
 
 	skill, err := findSkillByKey(h.db, key)
@@ -70,6 +70,10 @@ func (h handler) GetSkillByKey(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"data": skill})
+}
+
+func (h handler) GetSkillByKey(c *gin.Context) {
+	h.getSkillByKey(c)
 }
 
 func main() {
