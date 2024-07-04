@@ -31,7 +31,7 @@ type handler struct {
 	db *sql.DB
 }
 
-func (h handler) GetSkillByKey(c *gin.Context) {
+func (h handler) getSkillByKey(c *gin.Context) {
 	key := c.Param("key")
 	row := h.db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
@@ -49,6 +49,10 @@ func (h handler) GetSkillByKey(c *gin.Context) {
 	skill.Tags = tags
 
 	c.JSON(http.StatusOK, gin.H{"data": skill})
+}
+
+func (h handler) GetSkillByKey(c *gin.Context) {
+	h.getSkillByKey(c)
 }
 
 func main() {
