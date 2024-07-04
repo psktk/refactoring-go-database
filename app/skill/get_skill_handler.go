@@ -4,9 +4,10 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"gitlab.com/passakorn.t1/refactoring-go-database/app"
 )
 
-func (h handler) getSkillByKey(c appContext) {
+func (h handler) getSkillByKey(c app.Context) {
 	key := c.Param("key")
 
 	skill, err := h.storage.findSkillByKey(key)
