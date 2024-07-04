@@ -73,6 +73,10 @@ type storage struct {
 	db *sql.DB
 }
 
+func NewStorage(db *sql.DB) storage {
+	return storage{db: db}
+}
+
 func (s storage) findSkillByKey(key string) (Skill, error) {
 	row := s.db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
@@ -81,6 +85,10 @@ func (s storage) findSkillByKey(key string) (Skill, error) {
 
 type handler struct {
 	storage storage
+}
+
+func NewHandler(s storage) handler {
+	return handler{storage: s}
 }
 
 type appContext interface {
