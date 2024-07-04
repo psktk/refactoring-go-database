@@ -36,8 +36,8 @@ type SkillStore struct {
 	Tags        pq.StringArray
 }
 
-func toSkill(s SkillStore, Levels []Level) Skill {
-	skill := Skill{
+func (s SkillStore) toSkill(Levels []Level) Skill {
+	return Skill{
 		Key:         s.Key,
 		Name:        s.Name,
 		Description: s.Description,
@@ -45,7 +45,6 @@ func toSkill(s SkillStore, Levels []Level) Skill {
 		Levels:      Levels,
 		Tags:        s.Tags,
 	}
-	return skill
 }
 
 func findSkillByKey(db *sql.DB, key string) (Skill, error) {
@@ -61,9 +60,7 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 		return Skill{}, err
 	}
 
-	skill := toSkill(s, Levels)
-
-	return skill, nil
+	return s.toSkill(Levels), nil
 }
 
 type handler struct {
