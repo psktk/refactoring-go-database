@@ -27,26 +27,28 @@ type Skill struct {
 	Tags        []string `json:"tags"`
 }
 
-func GetSkillByKey(db *sql.DB) func(c *gin.Context) {
-	return func(c *gin.Context) {
-		key := c.Param("key")
-		row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
+type handler struct {
+	db *sql.DB
+}
 
-		var skill Skill
-		var levels []byte
-		var tags pq.StringArray
-		if err := row.Scan(&skill.Key, &skill.Name, &skill.Description, &skill.Logo, &levels, &tags); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-			return
-		}
-		if err := json.Unmarshal(levels, &skill.Levels); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-			return
-		}
-		skill.Tags = tags
+func (h handler) GetSkillByKey(c *gin.Context) {
+	key := c.Param("key")
+	row := h.db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
-		c.JSON(http.StatusOK, gin.H{"data": skill})
+	var skill Skill
+	var levels []byte
+	var tags pq.StringArray
+	if err := row.Scan(&skill.Key, &skill.Name, &skill.Description, &skill.Logo, &levels, &tags); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
 	}
+	if err := json.Unmarshal(levels, &skill.Levels); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	skill.Tags = tags
+
+	c.JSON(http.StatusOK, gin.H{"data": skill})
 }
 
 func main() {
@@ -61,7 +63,9 @@ func main() {
 	}
 	defer db.Close()
 
-	r.GET("/skills/:key", GetSkillByKey(db))
+	h := handler{db: db}
+
+	r.GET("/skills/:key", h.GetSkillByKey)
 
 	r.GET("/skills", func(c *gin.Context) {
 		rows, err := db.Query("SELECT key, name, description, logo, levels, tags FROM skill")
