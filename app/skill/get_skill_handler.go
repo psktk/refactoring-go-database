@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"gitlab.com/passakorn.t1/refactoring-go-database/app"
+
 	"github.com/gin-gonic/gin"
 	"github.com/lib/pq"
 )
@@ -12,7 +14,7 @@ func (h handler) GetSkillByKey(c *gin.Context) {
 	h.getSkillByKey(c)
 }
 
-func (h handler) getSkillByKey(c appContext) {
+func (h handler) getSkillByKey(c app.Context) {
 	key := c.Param("key")
 
 	skill, err := h.storage.findSkillByKey(key)

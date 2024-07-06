@@ -21,11 +21,6 @@ type Skill struct {
 	Tags        []string `json:"tags"`
 }
 
-type appContext interface {
-	Param(key string) string
-	JSON(code int, obj any)
-}
-
 type handler struct {
 	db      *sql.DB // for compatibility reason
 	storage storage
