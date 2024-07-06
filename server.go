@@ -49,21 +49,8 @@ func GetSkillByKey(db *sql.DB) func(c *gin.Context) {
 	}
 }
 
-func main() {
-	r := gin.Default()
-	r.Use(gin.Logger())
-	r.Use(gin.Recovery())
-
-	uri := os.Getenv("POSTGRES_URI")
-	db, err := sql.Open("postgres", uri)
-	if err != nil {
-		panic(err)
-	}
-	defer db.Close()
-
-	r.GET("/skills/:key", GetSkillByKey(db))
-
-	r.GET("/skills", func(c *gin.Context) {
+func GetSkills(db *sql.DB) func(c *gin.Context) {
+	return func(c *gin.Context) {
 		rows, err := db.Query("SELECT key, name, description, logo, levels, tags FROM skill")
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -89,9 +76,11 @@ func main() {
 		}
 
 		c.JSON(http.StatusOK, gin.H{"data": skills})
-	})
+	}
+}
 
-	r.POST("/skills", func(c *gin.Context) {
+func CreateSkill(db *sql.DB) func(c *gin.Context) {
+	return func(c *gin.Context) {
 		var skill Skill
 		if err := c.ShouldBindJSON(&skill); err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -117,6 +106,26 @@ func main() {
 		}
 
 		c.JSON(http.StatusOK, gin.H{"data": skill})
-	})
+	}
+}
+
+func main() {
+	r := gin.Default()
+	r.Use(gin.Logger())
+	r.Use(gin.Recovery())
+
+	uri := os.Getenv("POSTGRES_URI")
+	db, err := sql.Open("postgres", uri)
+	if err != nil {
+		panic(err)
+	}
+	defer db.Close()
+
+	r.GET("/skills/:key", GetSkillByKey(db))
+
+	r.GET("/skills", GetSkills(db))
+
+	r.POST("/skills", CreateSkill(db))
+
 	r.Run(":8080")
 }
