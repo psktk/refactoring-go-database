@@ -51,10 +51,7 @@ func (s SkillStore) unmarshalLevel() (levels []Level, err error) {
 	return
 }
 
-func findSkillByKey(db *sql.DB, key string) (Skill, error) {
-	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
-
-	var s SkillStore
+func (s SkillStore) scan(row *sql.Row) (Skill, error) {
 	if err := row.Scan(&s.Key, &s.Name, &s.Description, &s.Logo, &s.Levels, &s.Tags); err != nil {
 		return Skill{}, err
 	}
@@ -65,6 +62,14 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 	}
 
 	return s.toSkill(levels), nil
+}
+
+func findSkillByKey(db *sql.DB, key string) (Skill, error) {
+	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
+
+	var s SkillStore
+
+	return s.scan(row)
 }
 
 type appContext interface {
