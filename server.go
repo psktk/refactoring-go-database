@@ -27,11 +27,20 @@ type Skill struct {
 	Tags        []string `json:"tags"`
 }
 
+type appContext interface {
+	Param(key string) string
+	JSON(code int, obj any)
+}
+
 type handler struct {
 	db *sql.DB
 }
 
 func (h handler) GetSkillByKey(c *gin.Context) {
+	h.getSkillByKey(c)
+}
+
+func (h handler) getSkillByKey(c appContext) {
 	key := c.Param("key")
 	row := h.db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
