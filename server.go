@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"os"
 
+	"gitlab.com/passakorn.t1/refactoring-go-database/app/skill"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -19,7 +21,7 @@ func main() {
 	}
 	defer db.Close()
 
-	h := NewHandler(db)
+	h := skill.NewHandler(db)
 
 	r.GET("/skills/:key", h.GetSkillByKey)
 
