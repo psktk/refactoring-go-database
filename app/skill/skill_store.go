@@ -1,6 +1,10 @@
 package skill
 
-import "github.com/lib/pq"
+import (
+	"encoding/json"
+
+	"github.com/lib/pq"
+)
 
 type SkillStore struct {
 	Key         string
@@ -20,4 +24,12 @@ func (s SkillStore) toSkill(levels []Level) Skill {
 		Levels:      levels,
 		Tags:        s.Tags,
 	}
+}
+
+func unmarshalLevel(s SkillStore) ([]Level, error) {
+	var Levels []Level
+	if err := json.Unmarshal(s.Levels, &Levels); err != nil {
+		return []Level{}, err
+	}
+	return Levels, nil
 }

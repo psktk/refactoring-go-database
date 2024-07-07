@@ -19,8 +19,8 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 		return Skill{}, err
 	}
 
-	var Levels []Level
-	if err := json.Unmarshal(s.Levels, &Levels); err != nil {
+	Levels, err := unmarshalLevel(s)
+	if err != nil {
 		return Skill{}, err
 	}
 
