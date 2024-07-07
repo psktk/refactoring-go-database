@@ -1,0 +1,52 @@
+package skill
+
+import (
+	"database/sql"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	_ "modernc.org/sqlite"
+)
+
+func TestGetSkillByKeyHandlerIT(t *testing.T) {
+	t.Run("should return a skill by key", func(t *testing.T) {
+		// arrange
+		db, _ := sql.Open("sqlite", "file:TestGetSkillByKeyHandlerIT?mode=memory&cache=shared")
+		defer db.Close()
+
+		gosql := `INSERT INTO skill (key, name, description, logo, levels, tags) VALUES 
+		('go', 'Go', 'Go is a statically typed, compiled programming language designed at Google by Robert Griesemer, Rob Pike, and Ken Thompson.', 'https://golang.org/doc/gopher/frontpage.png', '[{"name":"Beginner","level":1},{"name":"Intermediate","level":2}]', '{"go","golang"}');`
+
+		db.Exec(skillTable)
+		_, err := db.Exec(gosql)
+		t.Log(err)
+
+		h := NewHandler(db)
+		c := &mockContext{
+			ok: make(map[string]any),
+		}
+
+		// act
+		h.getSkillByKey(c)
+
+		// assert
+		if c.status != 200 {
+			t.Errorf("Expected status to be 200, but got %d", c.status)
+		}
+
+		want := Skill{
+			Key:         "go",
+			Name:        "Go",
+			Description: "Go is a statically typed, compiled programming language designed at Google by Robert Griesemer, Rob Pike, and Ken Thompson.",
+			Logo:        "https://golang.org/doc/gopher/frontpage.png",
+			Levels: []Level{
+				{Name: "Beginner", Level: 1},
+				{Name: "Intermediate", Level: 2},
+			},
+			Tags: []string{"go", "golang"},
+		}
+		got := c.ok["data"].(Skill)
+
+		assert.Equal(t, want, got)
+	})
+}
