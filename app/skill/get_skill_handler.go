@@ -11,17 +11,6 @@ import (
 	"github.com/lib/pq"
 )
 
-func toSkill(s SkillStore, Levels []Level) Skill {
-	return Skill{
-		Key:         s.Key,
-		Name:        s.Name,
-		Description: s.Description,
-		Logo:        s.Logo,
-		Levels:      Levels,
-		Tags:        s.Tags,
-	}
-}
-
 func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
@@ -35,9 +24,7 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 		return Skill{}, err
 	}
 
-	skill := toSkill(s, Levels)
-
-	return skill, nil
+	return s.toSkill(Levels), nil
 }
 
 func (h handler) getSkillByKey(c app.Context) {

@@ -10,3 +10,14 @@ type SkillStore struct {
 	Levels      []byte
 	Tags        pq.StringArray
 }
+
+func (s SkillStore) toSkill(levels []Level) Skill {
+	return Skill{
+		Key:         s.Key,
+		Name:        s.Name,
+		Description: s.Description,
+		Logo:        s.Logo,
+		Levels:      levels,
+		Tags:        s.Tags,
+	}
+}
