@@ -19,12 +19,12 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 		return Skill{}, err
 	}
 
-	Levels, err := unmarshalLevel(s)
+	levels, err := s.unmarshalLevel()
 	if err != nil {
 		return Skill{}, err
 	}
 
-	return s.toSkill(Levels), nil
+	return s.toSkill(levels), nil
 }
 
 func (h handler) getSkillByKey(c app.Context) {

@@ -26,7 +26,7 @@ func (s SkillStore) toSkill(levels []Level) Skill {
 	}
 }
 
-func unmarshalLevel(s SkillStore) (levels []Level, err error) {
+func (s SkillStore) unmarshalLevel() (levels []Level, err error) {
 	err = json.Unmarshal(s.Levels, &levels)
 	return
 }
