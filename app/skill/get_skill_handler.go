@@ -4,16 +4,13 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"gitlab.com/passakorn.t1/refactoring-go-database/app"
+
 	"github.com/gin-gonic/gin"
 	"github.com/lib/pq"
 )
 
-type appContext interface {
-	Param(key string) string
-	JSON(code int, obj any)
-}
-
-func (h handler) getSkillByKey(c appContext) {
+func (h handler) getSkillByKey(c app.Context) {
 	key := c.Param("key")
 	row := h.db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
