@@ -13,10 +13,7 @@ import (
 
 func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
-
-	var s SkillStore
-
-	return scan(s, row)
+	return SkillStore{}.scan(row)
 }
 
 func (h handler) getSkillByKey(c app.Context) {
