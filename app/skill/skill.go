@@ -34,7 +34,12 @@ func NewHandler(db *sql.DB) handler {
 	return handler{db: db}
 }
 
-func (h handler) getSkillByKey(c *gin.Context) {
+type appContext interface {
+	Param(key string) string
+	JSON(code int, obj any)
+}
+
+func (h handler) getSkillByKey(c appContext) {
 	key := c.Param("key")
 	row := h.db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
