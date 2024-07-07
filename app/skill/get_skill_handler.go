@@ -15,16 +15,8 @@ func findSkillByKey(db *sql.DB, key string) (Skill, error) {
 	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
 
 	var s SkillStore
-	if err := row.Scan(&s.Key, &s.Name, &s.Description, &s.Logo, &s.Levels, &s.Tags); err != nil {
-		return Skill{}, err
-	}
 
-	levels, err := s.unmarshalLevel()
-	if err != nil {
-		return Skill{}, err
-	}
-
-	return s.toSkill(levels), nil
+	return scan(s, row)
 }
 
 func (h handler) getSkillByKey(c app.Context) {
