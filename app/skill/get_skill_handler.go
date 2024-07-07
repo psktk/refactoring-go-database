@@ -1,7 +1,6 @@
 package skill
 
 import (
-	"database/sql"
 	"encoding/json"
 	"net/http"
 
@@ -11,15 +10,10 @@ import (
 	"github.com/lib/pq"
 )
 
-func findSkillByKey(db *sql.DB, key string) (Skill, error) {
-	row := db.QueryRow("SELECT key, name, description, logo, levels, tags FROM skill WHERE key = $1", key)
-	return SkillStore{}.scan(row)
-}
-
 func (h handler) getSkillByKey(c app.Context) {
 	key := c.Param("key")
 
-	skill, err := findSkillByKey(h.db, key)
+	skill, err := h.storage.findSkillByKey(key)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 	}

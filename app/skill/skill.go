@@ -20,9 +20,10 @@ type Skill struct {
 }
 
 type handler struct {
-	db *sql.DB
+	db      *sql.DB // for compatibility reason
+	storage storage
 }
 
-func NewHandler(db *sql.DB) handler {
-	return handler{db: db}
+func NewHandler(s storage) handler {
+	return handler{db: s.db, storage: s}
 }
