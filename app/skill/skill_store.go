@@ -1,7 +1,6 @@
 package skill
 
 import (
-	"database/sql"
 	"encoding/json"
 
 	"github.com/lib/pq"
@@ -32,7 +31,11 @@ func (s SkillStore) unmarshalLevel() (levels []Level, err error) {
 	return
 }
 
-func (s SkillStore) scan(row *sql.Row) (Skill, error) {
+type rower interface {
+	Scan(dest ...any) error
+}
+
+func (s SkillStore) scan(row rower) (Skill, error) {
 	if err := row.Scan(&s.Key, &s.Name, &s.Description, &s.Logo, &s.Levels, &s.Tags); err != nil {
 		return Skill{}, err
 	}
